@@ -1,160 +1,522 @@
-```html
+
 <!DOCTYPE html>
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AYONEX | Video Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a0e">
+<title>AYONEX — Video Platform</title>
+
 <style>
+:root {
+  --bg:#090a0e;
+  --panel:#11151e;
+  --panel2:#1b202b;
+  --red:#ff263b;
+  --white:#f7f8fc;
+  --muted:#929baa;
+  --line:#272d39;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#08090d;color:white;font-family:Arial,sans-serif}
-header{height:65px;background:#11131b;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5;border-bottom:1px solid #292b35}
-.logo{font-size:27px;font-weight:900;color:#ff2638}
-.logo span{color:white}
-.search{display:flex;gap:8px}
-input{background:#20232e;border:1px solid #383b48;color:white;padding:12px;border-radius:25px;width:min(40vw,380px);outline:none}
-button{background:#ff2638;color:white;border:0;padding:11px 18px;border-radius:22px;cursor:pointer;font-weight:bold}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:Arial,sans-serif
+}
+button,input{font:inherit}
+button{cursor:pointer}
+header{
+  height:68px;position:sticky;top:0;z-index:20;
+  background:#0d1017;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;gap:15px
+}
+.logo{font-size:27px;font-weight:900;color:white}
+.logo span{color:var(--red)}
+.search{display:flex;gap:7px;width:min(440px,55%)}
+.search input{
+  width:100%;background:#191e29;border:1px solid var(--line);
+  border-radius:25px;padding:12px 16px;color:white;outline:none
+}
+.search button,.redbtn{
+  background:var(--red);color:white;border:0;
+  border-radius:22px;padding:10px 18px;font-weight:bold
+}
 .layout{display:flex}
-aside{width:190px;padding:20px 12px;background:#11131b;min-height:calc(100vh - 65px);position:fixed}
-aside button{display:block;width:100%;text-align:left;background:transparent;margin:5px 0;color:#ddd}
-aside button:hover{background:#292c38}
-main{margin-left:190px;padding:24px;width:calc(100% - 190px)}
-h2{font-size:22px}
-#status{color:#aaa;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
-.video{background:#151823;border-radius:13px;overflow:hidden;cursor:pointer;transition:.2s}
-.video:hover{transform:translateY(-4px)}
-.video img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.info{padding:12px}
-.info h3{font-size:15px;line-height:1.4;margin:0 0 8px}
-.info p{font-size:12px;color:#aaa;margin:0}
-.player{display:none;position:fixed;inset:0;background:#000e;z-index:10;align-items:center;justify-content:center;padding:15px}
-.playerbox{width:min(850px,100%);background:#151823;padding:12px;border-radius:12px}
-.player iframe{width:100%;aspect-ratio:16/9;border:0}
-.close{float:right;margin-bottom:10px}
-.empty{color:#aaa;padding:30px 0}
-footer{color:#777;text-align:center;padding:30px}
-@media(max-width:650px){
-aside{width:65px;padding:12px 4px}
-aside button{font-size:0;text-align:center;padding:12px 2px}
-aside button:first-letter{font-size:17px}
-main{margin-left:65px;width:calc(100% - 65px);padding:15px 10px}
-header{padding:0 10px}
-.logo{font-size:20px}
-input{width:36vw;padding:10px}
-.search button{padding:10px}
-.grid{grid-template-columns:1fr}
+aside{
+  position:fixed;top:68px;bottom:0;width:210px;
+  background:#0d1017;border-right:1px solid var(--line);
+  padding:18px 12px
+}
+.nav{
+  display:flex;gap:13px;padding:14px;border-radius:9px;
+  color:#b6bfcd;cursor:pointer;margin:4px 0
+}
+.nav:hover,.nav.active{
+  background:#29151d;color:white;border-left:3px solid var(--red)
+}
+main{
+  margin-left:210px;width:calc(100% - 210px);
+  padding:24px;min-height:100vh
+}
+.hero{
+  padding:25px;border:1px solid #49212a;border-radius:16px;
+  background:linear-gradient(110deg,#32131d,#15151e 70%);
+  margin-bottom:25px
+}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 8px}
+.hero h1 span{color:var(--red)}
+.hero p{color:#bbc1cc}
+.heading{margin:22px 0 15px}
+.heading h2{margin:0}
+.heading p{color:var(--muted);font-size:13px}
+.categories{display:flex;gap:8px;overflow:auto;padding-bottom:14px}
+.chip{
+  white-space:nowrap;background:var(--panel2);color:white;
+  border:1px solid var(--line);padding:9px 15px;border-radius:20px
+}
+.chip.active,.chip:hover{background:var(--red)}
+.grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:22px 16px
+}
+.video{min-width:0;cursor:pointer;transition:.2s}
+.video:hover{transform:translateY(-3px)}
+.thumb{
+  width:100%;aspect-ratio:16/9;background:#202532;
+  border-radius:11px;overflow:hidden;position:relative
+}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.playmark{
+  position:absolute;bottom:8px;right:8px;background:#000c;
+  padding:5px 8px;border-radius:5px;font-size:11px
+}
+.info{display:flex;gap:9px;padding-top:10px}
+.avatar{
+  width:34px;height:34px;flex-shrink:0;border-radius:50%;
+  background:#381923;color:#ff6573;display:grid;
+  place-items:center;font-weight:bold
+}
+.vtitle{font-size:13px;font-weight:bold;line-height:1.5}
+.meta{font-size:11px;color:var(--muted);margin-top:6px}
+.status{font-size:13px;color:var(--muted);margin:15px 0}
+.more{
+  display:block;margin:25px auto;background:#202633;color:white;
+  border:1px solid #353d4b;border-radius:20px;padding:11px 25px
+}
+.page{display:none}
+.page.active{display:block}
+.feed-layout{display:flex;justify-content:center}
+.feed{
+  width:min(430px,100%);height:calc(100vh - 150px);
+  min-height:480px;overflow-y:auto;scroll-snap-type:y mandatory
+}
+.feed-card{
+  height:100%;min-height:480px;margin-bottom:13px;
+  position:relative;background:#000;border-radius:15px;
+  overflow:hidden;scroll-snap-align:start
+}
+.feed-card iframe{width:100%;height:100%;border:0}
+.feed-overlay{
+  position:absolute;bottom:0;left:0;right:0;padding:65px 15px 20px;
+  background:linear-gradient(transparent,#000d);pointer-events:none
+}
+.feed-title{font-size:14px;font-weight:bold}
+.feed-channel{font-size:12px;color:#ddd;margin-top:7px}
+#player{
+  display:none;position:fixed;inset:0;background:#000e;
+  z-index:100;align-items:center;justify-content:center;padding:15px
+}
+.player-box{
+  width:min(900px,100%);background:#111722;
+  border-radius:14px;padding:15px
+}
+.player-box iframe{width:100%;aspect-ratio:16/9;border:0}
+.player-top{display:flex;justify-content:space-between;margin-bottom:10px}
+.close{background:#303746;color:white;border:0;padding:9px 15px;border-radius:7px}
+.empty{color:var(--muted);padding:30px;text-align:center}
+.mobile-nav{display:none}
+footer{text-align:center;color:#777;padding:35px}
+
+@media(max-width:1100px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:800px){
+  aside{width:65px;padding:12px 5px}
+  .nav{justify-content:center;padding:14px 4px}
+  .nav .navtext{display:none}
+  main{margin-left:65px;width:calc(100% - 65px);padding:18px 14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  header{height:60px;padding:0 10px}
+  .logo{font-size:20px}
+  .search{width:57%}
+  .search input{padding:10px;font-size:12px}
+  .search button{padding:9px 12px}
+  aside{display:none}
+  main{margin:0;width:100%;padding:15px 12px 80px}
+  .grid{gap:16px 10px}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;
+    height:62px;background:#11151e;border-top:1px solid var(--line);
+    z-index:30;justify-content:space-around;align-items:center
+  }
+  .mobile-nav button{
+    border:0;background:none;color:#929baa;font-size:10px;
+    display:flex;flex-direction:column;align-items:center;gap:4px
+  }
+  .mobile-nav button span{font-size:20px}
+  .feed{height:calc(100dvh - 135px)}
 }
 </style>
 </head>
+
 <body>
 <header>
- <div class="logo">▶ AYO<span>NEX</span></div>
- <div class="search">
-  <input id="query" placeholder="Tafuta video...">
-  <button onclick="searchVideos()">Tafuta</button>
- </div>
+  <div class="logo">▶ AYO<span>NEX</span></div>
+  <div class="search">
+    <input id="searchInput" placeholder="Tafuta video...">
+    <button onclick="searchVideos()">Tafuta</button>
+  </div>
 </header>
 
 <div class="layout">
 <aside>
- <button onclick="loadCategory('Tanzania trending')">⌂ Nyumbani</button>
- <button onclick="loadCategory('Tanzania viral shorts')">▶ Shorts</button>
- <button onclick="loadCategory('Tanzania trending videos')">🔥 Trending</button>
- <button onclick="loadCategory('Tanzania music')">♫ Muziki</button>
- <button onclick="loadCategory('Tanzania football')">⚽ Michezo</button>
- <button onclick="loadCategory('Tanzania comedy')">😂 Vichekesho</button>
- <button onclick="loadCategory('Tanzania news')">🌍 Habari</button>
+  <div class="nav active" onclick="showPage('home')">⌂ <span class="navtext">Nyumbani</span></div>
+  <div class="nav" onclick="showPage('shorts')">▣ <span class="navtext">Shorts</span></div>
+  <div class="nav" onclick="showPage('trending')">🔥 <span class="navtext">Trending</span></div>
+  <div class="nav" onclick="showPage('music')">♫ <span class="navtext">Muziki</span></div>
+  <div class="nav" onclick="showPage('sports')">⚽ <span class="navtext">Michezo</span></div>
+  <div class="nav" onclick="showPage('comedy')">😂 <span class="navtext">Vichekesho</span></div>
+  <div class="nav" onclick="showPage('world')">🌍 <span class="navtext">Dunia</span></div>
+  <div class="nav" onclick="showPage('saved')">♡ <span class="navtext">Zilizohifadhiwa</span></div>
 </aside>
 
 <main>
- <h2 id="heading">Video zinazovuma Tanzania 🇹🇿</h2>
- <div id="status">Inatafuta video...</div>
- <div class="grid" id="videos"></div>
- <footer>AYONEX © 2026 · Video za dunia nzima</footer>
+<section class="page active" id="home">
+  <div class="hero">
+    <h1>Karibu <span>AYONEX</span></h1>
+    <p>Video zako. Burudani yako. Dunia yako.</p>
+    <button class="redbtn" onclick="showPage('shorts')">Tazama Shorts ▶</button>
+  </div>
+
+  <div class="heading">
+    <h2>Explore Videos</h2>
+    <p>Video kutoka Tanzania na duniani.</p>
+  </div>
+
+  <div class="categories">
+    <button class="chip active" onclick="loadCategory('Tanzania trending',this)">Zote</button>
+    <button class="chip" onclick="loadCategory('Tanzania music',this)">Muziki</button>
+    <button class="chip" onclick="loadCategory('Tanzania football',this)">Michezo</button>
+    <button class="chip" onclick="loadCategory('Tanzania comedy',this)">Vichekesho</button>
+    <button class="chip" onclick="loadCategory('Tanzania news',this)">Habari</button>
+    <button class="chip" onclick="loadCategory('Tanzania technology',this)">Teknolojia</button>
+    <button class="chip" onclick="loadCategory('Tanzania viral shorts',this)">Shorts</button>
+  </div>
+
+  <div class="status" id="homeStatus">Inatafuta video...</div>
+  <div class="grid" id="homeGrid"></div>
+  <button class="more" onclick="loadMore()">Pakia video zaidi ↓</button>
+</section>
+
+<section class="page" id="shorts">
+  <div class="heading"><h2>AYONEX Shorts</h2><p>Video fupi za kutazama.</p></div>
+  <div class="feed" id="shortFeed"></div>
+  <div class="status" id="shortStatus"></div>
+  <button class="more" onclick="loadShorts()">Pakia Shorts zaidi</button>
+</section>
+
+<section class="page" id="trending">
+  <div class="heading"><h2>🔥 Trending Tanzania</h2></div>
+  <div class="status" id="trendingStatus"></div>
+  <div class="grid" id="trendingGrid"></div>
+</section>
+
+<section class="page" id="music">
+  <div class="heading"><h2>♫ Muziki</h2></div>
+  <div class="status" id="musicStatus"></div>
+  <div class="grid" id="musicGrid"></div>
+</section>
+
+<section class="page" id="sports">
+  <div class="heading"><h2>⚽ Michezo</h2></div>
+  <div class="status" id="sportsStatus"></div>
+  <div class="grid" id="sportsGrid"></div>
+</section>
+
+<section class="page" id="comedy">
+  <div class="heading"><h2>😂 Vichekesho</h2></div>
+  <div class="status" id="comedyStatus"></div>
+  <div class="grid" id="comedyGrid"></div>
+</section>
+
+<section class="page" id="world">
+  <div class="heading"><h2>🌍 Video za Dunia</h2></div>
+  <div class="status" id="worldStatus"></div>
+  <div class="grid" id="worldGrid"></div>
+</section>
+
+<section class="page" id="saved">
+  <div class="heading"><h2>♡ Zilizohifadhiwa</h2></div>
+  <div class="grid" id="savedGrid"></div>
+</section>
+
+<footer>AYONEX © 2026 · Video platform</footer>
 </main>
 </div>
 
-<div class="player" id="player" onclick="closePlayer()">
- <div class="playerbox" onclick="event.stopPropagation()">
-  <button class="close" onclick="closePlayer()">Funga ✕</button>
-  <iframe id="frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
- </div>
+<div class="mobile-nav">
+  <button onclick="showPage('home')"><span>⌂</span>Home</button>
+  <button onclick="showPage('shorts')"><span>▣</span>Shorts</button>
+  <button onclick="showPage('trending')"><span>🔥</span>Trending</button>
+  <button onclick="showPage('music')"><span>♫</span>Muziki</button>
+  <button onclick="showPage('saved')"><span>♡</span>Saved</button>
+</div>
+
+<div id="player" onclick="if(event.target.id==='player')closePlayer()">
+  <div class="player-box">
+    <div class="player-top">
+      <b>AYONEX PLAYER</b>
+      <button class="close" onclick="closePlayer()">Funga ✕</button>
+    </div>
+    <div id="playerContent"></div>
+    <p id="playerTitle"></p>
+  </div>
 </div>
 
 <script>
-const videosBox=document.getElementById("videos");
-const statusBox=document.getElementById("status");
-const heading=document.getElementById("heading");
+const API_BASE = "https://ayonex-api.onrender.com";
+const $ = id => document.getElementById(id);
 
-function escapeHTML(value){
- return String(value||"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
+let currentQuery = "Tanzania trending";
+let currentVideos = [];
+let shortVideos = [];
+let saved = [];
+
+try {
+  saved = JSON.parse(localStorage.getItem("ayonexSaved") || "[]");
+} catch(e) {
+  saved = [];
 }
 
-async function loadCategory(query){
- document.getElementById("query").value=query;
- heading.textContent=query;
- statusBox.textContent="Inatafuta video...";
- videosBox.innerHTML="";
+const categories = {
+  trending: "Tanzania trending videos",
+  music: "Tanzania music",
+  sports: "Tanzania football sports",
+  comedy: "Tanzania comedy Kiswahili",
+  world: "international trending videos"
+};
 
- try{
-  const response=await fetch("/api/videos?q="+encodeURIComponent(query));
-  const data=await response.json();
+function escapeHTML(value) {
+  return String(value || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
 
-  if(!response.ok) throw new Error(data.error||"Imeshindikana kupata video");
+async function getVideos(query) {
+  const url = API_BASE + "/api/videos?q=" + encodeURIComponent(query);
+  const response = await fetch(url);
 
-  if(!data.videos||data.videos.length===0){
-   statusBox.textContent="Hakuna video zilizopatikana.";
-   return;
+  let data;
+  try {
+    data = await response.json();
+  } catch(e) {
+    throw new Error("Server imerudisha majibu yasiyo sahihi.");
   }
 
-  statusBox.textContent=data.cached
-   ?"Video zimepatikana (cache)."
-   :"Video zimepatikana.";
+  if (!response.ok) {
+    throw new Error(data.error || "Imeshindwa kupata video.");
+  }
 
-  data.videos.forEach(video=>{
-   if(!video.id)return;
-   const card=document.createElement("article");
-   card.className="video";
-   card.innerHTML=`
-    <img src="${escapeHTML(video.thumbnail)}" alt="Video thumbnail" loading="lazy">
+  return data.videos || [];
+}
+
+function makeCard(video) {
+  const card = document.createElement("article");
+  card.className = "video";
+
+  const title = escapeHTML(video.title);
+  const channel = escapeHTML(video.channel);
+  const thumbnail = escapeHTML(video.thumbnail);
+
+  card.innerHTML = `
+    <div class="thumb">
+      <img src="${thumbnail}" alt="Video" loading="lazy">
+      <span class="playmark">▶ TAZAMA</span>
+    </div>
     <div class="info">
-     <h3>${escapeHTML(video.title)}</h3>
-     <p>${escapeHTML(video.channel)}</p>
-    </div>`;
-   card.addEventListener("click",()=>openPlayer(video.id));
-   videosBox.appendChild(card);
+      <div class="avatar">${escapeHTML(channel.charAt(0).toUpperCase())}</div>
+      <div>
+        <div class="vtitle">${title}</div>
+        <div class="meta">${channel}</div>
+      </div>
+    </div>
+  `;
+
+  card.addEventListener("click", () => openPlayer(video));
+  return card;
+}
+
+function renderGrid(id, videos, append) {
+  const box = $(id);
+  if (!append) box.innerHTML = "";
+
+  if (!videos.length && !append) {
+    box.innerHTML = '<div class="empty">Hakuna video zilizopatikana.</div>';
+    return;
+  }
+
+  videos.forEach(video => {
+    if (video.id) box.appendChild(makeCard(video));
   });
-
- }catch(error){
-  statusBox.textContent="Hitilafu: "+error.message;
- }
 }
 
-function searchVideos(){
- const q=document.getElementById("query").value.trim();
- if(q)loadCategory(q);
+async function loadHome(query, append) {
+  const status = $("homeStatus");
+  const box = $("homeGrid");
+
+  if (!append) {
+    box.innerHTML = "";
+    status.textContent = "Inatafuta video...";
+  }
+
+  try {
+    const videos = await getVideos(query || currentQuery);
+    currentVideos = append
+      ? currentVideos.concat(videos.filter(v => !currentVideos.some(x => x.id === v.id)))
+      : videos;
+
+    renderGrid("homeGrid", currentVideos, false);
+    status.textContent = currentVideos.length + " video zimepatikana.";
+  } catch(error) {
+    status.textContent = "Hitilafu: " + error.message;
+  }
 }
 
-function openPlayer(id){
- document.getElementById("frame").src=
-  "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1";
- document.getElementById("player").style.display="flex";
+function loadCategory(query, button) {
+  currentQuery = query;
+  document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+  if (button) button.classList.add("active");
+  loadHome(query, false);
 }
 
-function closePlayer(){
- document.getElementById("frame").src="";
- document.getElementById("player").style.display="none";
+function loadMore() {
+  loadHome(currentQuery, true);
 }
 
-document.getElementById("query").addEventListener("keydown",e=>{
- if(e.key==="Enter")searchVideos();
+async function searchVideos() {
+  const query = $("searchInput").value.trim();
+  if (!query) return;
+
+  currentQuery = query;
+  showPage("home");
+  loadHome(query, false);
+}
+
+async function loadCollection(name) {
+  const status = $(name + "Status");
+  status.textContent = "Inatafuta video...";
+
+  try {
+    const videos = await getVideos(categories[name]);
+    renderGrid(name + "Grid", videos, false);
+    status.textContent = videos.length + " video zimepatikana.";
+  } catch(error) {
+    status.textContent = "Hitilafu: " + error.message;
+  }
+}
+
+async function loadShorts() {
+  $("shortStatus").textContent = "Inatafuta Shorts...";
+
+  try {
+    const videos = await getVideos("Tanzania viral shorts");
+    shortVideos = videos;
+    const feed = $("shortFeed");
+    feed.innerHTML = "";
+
+    videos.forEach(video => {
+      if (!video.id) return;
+
+      const card = document.createElement("article");
+      card.className = "feed-card";
+
+      card.innerHTML = `
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?playsinline=1&rel=0"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+        <div class="feed-overlay">
+          <div class="feed-title">${escapeHTML(video.title)}</div>
+          <div class="feed-channel">${escapeHTML(video.channel)}</div>
+        </div>
+      `;
+
+      feed.appendChild(card);
+    });
+
+    $("shortStatus").textContent = videos.length + " Shorts zimepatikana.";
+  } catch(error) {
+    $("shortStatus").textContent = "Hitilafu: " + error.message;
+  }
+}
+
+function openPlayer(video) {
+  $("playerTitle").textContent = video.title || "";
+  $("playerContent").innerHTML = `
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?autoplay=1&rel=0"
+      allow="autoplay; encrypted-media; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  `;
+  $("player").style.display = "flex";
+}
+
+function closePlayer() {
+  $("player").style.display = "none";
+  $("playerContent").innerHTML = "";
+}
+
+function saveVideo(video) {
+  if (saved.some(v => v.id === video.id)) {
+    alert("Video hii tayari imehifadhiwa.");
+    return;
+  }
+
+  saved.unshift(video);
+  localStorage.setItem("ayonexSaved", JSON.stringify(saved));
+  alert("Video imehifadhiwa.");
+}
+
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(name).classList.add("active");
+
+  document.querySelectorAll(".nav").forEach(n => n.classList.remove("active"));
+  const nav = document.querySelectorAll(".nav");
+  const index = {
+    home:0, shorts:1, trending:2, music:3,
+    sports:4, comedy:5, world:6, saved:7
+  }[name];
+
+  if (index !== undefined && nav[index]) nav[index].classList.add("active");
+
+  if (name === "shorts" && !$("shortFeed").children.length) loadShorts();
+  if (["trending","music","sports","comedy","world"].includes(name)) {
+    if (!$ (name + "Grid").children.length) loadCollection(name);
+  }
+  if (name === "saved") renderGrid("savedGrid", saved, false);
+}
+
+$("searchInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") searchVideos();
 });
 
-loadCategory("Tanzania trending");
+loadHome("Tanzania trending", false);
 </script>
 </body>
 </html>
-```
