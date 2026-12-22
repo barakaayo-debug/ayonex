@@ -1,4 +1,3 @@
-```json
 {
   "name": "ayonex-api",
   "version": "1.0.0",
@@ -14,4 +13,3 @@
     "node": ">=18"
   }
 }
-```
