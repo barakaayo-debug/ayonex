@@ -1,0 +1,160 @@
+```html
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYONEX | Video Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08090d;color:white;font-family:Arial,sans-serif}
+header{height:65px;background:#11131b;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5;border-bottom:1px solid #292b35}
+.logo{font-size:27px;font-weight:900;color:#ff2638}
+.logo span{color:white}
+.search{display:flex;gap:8px}
+input{background:#20232e;border:1px solid #383b48;color:white;padding:12px;border-radius:25px;width:min(40vw,380px);outline:none}
+button{background:#ff2638;color:white;border:0;padding:11px 18px;border-radius:22px;cursor:pointer;font-weight:bold}
+.layout{display:flex}
+aside{width:190px;padding:20px 12px;background:#11131b;min-height:calc(100vh - 65px);position:fixed}
+aside button{display:block;width:100%;text-align:left;background:transparent;margin:5px 0;color:#ddd}
+aside button:hover{background:#292c38}
+main{margin-left:190px;padding:24px;width:calc(100% - 190px)}
+h2{font-size:22px}
+#status{color:#aaa;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.video{background:#151823;border-radius:13px;overflow:hidden;cursor:pointer;transition:.2s}
+.video:hover{transform:translateY(-4px)}
+.video img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.info{padding:12px}
+.info h3{font-size:15px;line-height:1.4;margin:0 0 8px}
+.info p{font-size:12px;color:#aaa;margin:0}
+.player{display:none;position:fixed;inset:0;background:#000e;z-index:10;align-items:center;justify-content:center;padding:15px}
+.playerbox{width:min(850px,100%);background:#151823;padding:12px;border-radius:12px}
+.player iframe{width:100%;aspect-ratio:16/9;border:0}
+.close{float:right;margin-bottom:10px}
+.empty{color:#aaa;padding:30px 0}
+footer{color:#777;text-align:center;padding:30px}
+@media(max-width:650px){
+aside{width:65px;padding:12px 4px}
+aside button{font-size:0;text-align:center;padding:12px 2px}
+aside button:first-letter{font-size:17px}
+main{margin-left:65px;width:calc(100% - 65px);padding:15px 10px}
+header{padding:0 10px}
+.logo{font-size:20px}
+input{width:36vw;padding:10px}
+.search button{padding:10px}
+.grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">▶ AYO<span>NEX</span></div>
+ <div class="search">
+  <input id="query" placeholder="Tafuta video...">
+  <button onclick="searchVideos()">Tafuta</button>
+ </div>
+</header>
+
+<div class="layout">
+<aside>
+ <button onclick="loadCategory('Tanzania trending')">⌂ Nyumbani</button>
+ <button onclick="loadCategory('Tanzania viral shorts')">▶ Shorts</button>
+ <button onclick="loadCategory('Tanzania trending videos')">🔥 Trending</button>
+ <button onclick="loadCategory('Tanzania music')">♫ Muziki</button>
+ <button onclick="loadCategory('Tanzania football')">⚽ Michezo</button>
+ <button onclick="loadCategory('Tanzania comedy')">😂 Vichekesho</button>
+ <button onclick="loadCategory('Tanzania news')">🌍 Habari</button>
+</aside>
+
+<main>
+ <h2 id="heading">Video zinazovuma Tanzania 🇹🇿</h2>
+ <div id="status">Inatafuta video...</div>
+ <div class="grid" id="videos"></div>
+ <footer>AYONEX © 2026 · Video za dunia nzima</footer>
+</main>
+</div>
+
+<div class="player" id="player" onclick="closePlayer()">
+ <div class="playerbox" onclick="event.stopPropagation()">
+  <button class="close" onclick="closePlayer()">Funga ✕</button>
+  <iframe id="frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+ </div>
+</div>
+
+<script>
+const videosBox=document.getElementById("videos");
+const statusBox=document.getElementById("status");
+const heading=document.getElementById("heading");
+
+function escapeHTML(value){
+ return String(value||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+async function loadCategory(query){
+ document.getElementById("query").value=query;
+ heading.textContent=query;
+ statusBox.textContent="Inatafuta video...";
+ videosBox.innerHTML="";
+
+ try{
+  const response=await fetch("/api/videos?q="+encodeURIComponent(query));
+  const data=await response.json();
+
+  if(!response.ok) throw new Error(data.error||"Imeshindikana kupata video");
+
+  if(!data.videos||data.videos.length===0){
+   statusBox.textContent="Hakuna video zilizopatikana.";
+   return;
+  }
+
+  statusBox.textContent=data.cached
+   ?"Video zimepatikana (cache)."
+   :"Video zimepatikana.";
+
+  data.videos.forEach(video=>{
+   if(!video.id)return;
+   const card=document.createElement("article");
+   card.className="video";
+   card.innerHTML=`
+    <img src="${escapeHTML(video.thumbnail)}" alt="Video thumbnail" loading="lazy">
+    <div class="info">
+     <h3>${escapeHTML(video.title)}</h3>
+     <p>${escapeHTML(video.channel)}</p>
+    </div>`;
+   card.addEventListener("click",()=>openPlayer(video.id));
+   videosBox.appendChild(card);
+  });
+
+ }catch(error){
+  statusBox.textContent="Hitilafu: "+error.message;
+ }
+}
+
+function searchVideos(){
+ const q=document.getElementById("query").value.trim();
+ if(q)loadCategory(q);
+}
+
+function openPlayer(id){
+ document.getElementById("frame").src=
+  "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1";
+ document.getElementById("player").style.display="flex";
+}
+
+function closePlayer(){
+ document.getElementById("frame").src="";
+ document.getElementById("player").style.display="none";
+}
+
+document.getElementById("query").addEventListener("keydown",e=>{
+ if(e.key==="Enter")searchVideos();
+});
+
+loadCategory("Tanzania trending");
+</script>
+</body>
+</html>
+```
