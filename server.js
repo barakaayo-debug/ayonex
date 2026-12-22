@@ -1,9 +1,25 @@
+
 const express = require("express");
 const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.YOUTUBE_API_KEY;
+
+app.use(function(req, res, next) {
+  res.setHeader(
+    "Access-Control-Allow-Origin",
+    "https://ayonex.onrender.com"
+  );
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
@@ -28,7 +44,7 @@ app.get("/api/videos", async function(req, res) {
 
     if (!API_KEY) {
       return res.status(500).json({
-        error: "YouTube API key haijawekwa."
+        error: "YouTube API key haijawekwa kwenye Render."
       });
     }
 
