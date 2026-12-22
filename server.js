@@ -1,4 +1,3 @@
-```javascript
 const express = require("express");
 const path = require("path");
 
@@ -12,19 +11,16 @@ app.use(express.static(path.join(__dirname, "public")));
 const cache = new Map();
 const CACHE_TIME = 12 * 60 * 60 * 1000;
 
-app.get("/api/health", (req, res) => {
+app.get("/api/health", function(req, res) {
   res.json({
     status: "online",
     service: "AYONEX API"
   });
 });
 
-app.get("/api/videos", async (req, res) => {
+app.get("/api/videos", async function(req, res) {
   try {
-    const query = String(req.query.q || "Tanzania trending")
-      .slice(0, 100);
-
-    const regionCode = "TZ";
+    const query = String(req.query.q || "Tanzania trending").slice(0, 100);
     const maxResults = Math.min(
       Math.max(Number(req.query.maxResults) || 15, 1),
       25
@@ -32,49 +28,90 @@ app.get("/api/videos", async (req, res) => {
 
     if (!API_KEY) {
       return res.status(500).json({
-        error: "YouTube API key haijawekwa kwenye server."
+        error: "YouTube API key haijawekwa."
       });
     }
 
-    const cacheKey = `${query}_${regionCode}_${maxResults}`;
+    const cacheKey = [query, "TZ", maxResults].join("_");
     const cached = cache.get(cacheKey);
 
     if (cached && Date.now() - cached.time < CACHE_TIME) {
       return res.json({
-        ...cached.data,
+        videos: cached.data.videos,
+        total: cached.data.total,
         cached: true
       });
     }
 
-    const searchURL = new URL(
-      "https://www.googleapis.com/youtube/v3/search"
-    );
-
-    searchURL.search = new URLSearchParams({
+    const params = new URLSearchParams({
       part: "snippet",
       type: "video",
       q: query,
-      regionCode,
+      regionCode: "TZ",
       relevanceLanguage: "sw",
       maxResults: String(maxResults),
       key: API_KEY
     });
 
-    const searchResponse = await fetch(searchURL);
+    const url =
+      "https://www.googleapis.com/youtube/v3/search?" +
+      params.toString();
 
-    if (!searchResponse.ok) {
-      const error = await searchResponse.json();
-      return res.status(searchResponse.status).json({
-        error: error.error?.message || "YouTube search failed"
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: data.error && data.error.message
+          ? data.error.message
+          : "YouTube API request failed"
       });
     }
 
-    const searchData = await searchResponse.json();
+    const videos = (data.items || []).map(function(item) {
+      return {
+        id: item.id.videoId,
+        title: item.snippet.title,
+        description: item.snippet.description,
+        channel: item.snippet.channelTitle,
+        thumbnail:
+          item.snippet.thumbnails.high?.url ||
+          item.snippet.thumbnails.medium?.url ||
+          "",
+        publishedAt: item.snippet.publishedAt,
+        url: "https://www.youtube.com/watch?v=" + item.id.videoId
+      };
+    });
 
-    const videos = (searchData.items || []).map(item => ({
-      id: item.id.videoId,
-      title: item.snippet.title,
-      description: item.snippet.description,
-      channel: item.snippet.channelTitle,
-      thumbnail:
-        item.snippet.thumbnails?.high?.
+    const result = {
+      videos: videos,
+      total: videos.length
+    };
+
+    cache.set(cacheKey, {
+      time: Date.now(),
+      data: result
+    });
+
+    res.json({
+      videos: videos,
+      total: videos.length,
+      cached: false
+    });
+
+  } catch (error) {
+    console.error("AYONEX ERROR:", error.message);
+
+    res.status(500).json({
+      error: "Hitilafu kwenye server. Jaribu tena."
+    });
+  }
+});
+
+app.get("*", function(req, res) {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+app.listen(PORT, function() {
+  console.log("AYONEX API running on port " + PORT);
+});
