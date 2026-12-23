@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -19,14 +18,38 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0;background:var(--bg);color:var(--white);
-  font-family:Arial,sans-serif
+  margin:0;background:
+    radial-gradient(ellipse at 15% 10%,#4a101d55,transparent 35%),
+    radial-gradient(ellipse at 85% 75%,#7d102033,transparent 38%),
+    var(--bg);
+  color:var(--white);font-family:Arial,sans-serif;overflow-x:hidden
 }
+#butterflyLayer{
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;
+  z-index:2;contain:layout paint
+}
+.butterfly{
+  position:absolute;left:-70px;top:var(--top);
+  font-size:var(--size);opacity:0;
+  filter:drop-shadow(0 0 7px #ff263b99);
+  animation:butterflyFly var(--duration) linear var(--delay) infinite;
+  will-change:transform,left,opacity
+}
+@keyframes butterflyFly{
+  0%{transform:translate3d(0,0,0) rotate(-12deg) scale(.75);opacity:0}
+  8%{opacity:.78}
+  25%{transform:translate3d(25vw,-22px,0) rotate(12deg) scale(1)}
+  50%{transform:translate3d(52vw,18px,0) rotate(-9deg) scale(.9)}
+  75%{transform:translate3d(78vw,-25px,0) rotate(14deg) scale(1.05);opacity:.7}
+  100%{transform:translate3d(115vw,12px,0) rotate(-8deg) scale(.8);opacity:0}
+}
+.layout,header,.mobile-nav,#player{position:relative;z-index:5}
 button,input{font:inherit}
 button{cursor:pointer}
 header{
-  height:68px;position:sticky;top:0;z-index:20;
-  background:#0d1017;border-bottom:1px solid var(--line);
+  height:70px;position:sticky;top:0;z-index:20;
+  background:rgba(13,16,23,.84);backdrop-filter:blur(18px);
+  border-bottom:1px solid #ffffff12;
   display:flex;align-items:center;justify-content:space-between;
   padding:0 22px;gap:15px
 }
@@ -34,18 +57,20 @@ header{
 .logo span{color:var(--red)}
 .search{display:flex;gap:7px;width:min(440px,55%)}
 .search input{
-  width:100%;background:#191e29;border:1px solid var(--line);
-  border-radius:25px;padding:12px 16px;color:white;outline:none
+  width:100%;background:#ffffff0b;border:1px solid #ffffff1b;
+  border-radius:25px;padding:12px 16px;color:white;outline:none;
+  transition:.2s
 }
+.search input:focus{border-color:#ff263b99;box-shadow:0 0 0 3px #ff263b18}
 .search button,.redbtn{
   background:var(--red);color:white;border:0;
   border-radius:22px;padding:10px 18px;font-weight:bold
 }
-.layout{display:flex}
+.layout{display:flex;position:relative;z-index:5}
 aside{
-  position:fixed;top:68px;bottom:0;width:210px;
-  background:#0d1017;border-right:1px solid var(--line);
-  padding:18px 12px
+  position:fixed;top:70px;bottom:0;width:210px;
+  background:rgba(13,16,23,.78);backdrop-filter:blur(18px);
+  border-right:1px solid #ffffff12;padding:18px 12px
 }
 .nav{
   display:flex;gap:13px;padding:14px;border-radius:9px;
@@ -74,13 +99,18 @@ main{
   white-space:nowrap;background:var(--panel2);color:white;
   border:1px solid var(--line);padding:9px 15px;border-radius:20px
 }
-.chip.active,.chip:hover{background:var(--red)}
+.chip.active,.chip:hover{background:var(--red);border-color:var(--red);box-shadow:0 5px 20px #ff263b44}
 .grid{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   gap:22px 16px
 }
-.video{min-width:0;cursor:pointer;transition:.2s}
-.video:hover{transform:translateY(-3px)}
+.video{
+  min-width:0;cursor:pointer;transition:transform .25s ease,filter .25s;
+  border-radius:17px;padding:7px;background:linear-gradient(145deg,#ffffff0c,#ffffff03);
+  border:1px solid #ffffff0d
+}
+.video:hover{transform:translateY(-5px);filter:drop-shadow(0 12px 20px #ff263b20)}
+.video:hover .thumb img{transform:scale(1.045)}
 .thumb{
   width:100%;aspect-ratio:16/9;background:#202532;
   border-radius:11px;overflow:hidden;position:relative
@@ -137,6 +167,38 @@ main{
 .mobile-nav{display:none}
 footer{text-align:center;color:#777;padding:35px}
 
+.heading h2{letter-spacing:-.4px}
+.heading p{margin-top:6px}
+.status{padding:10px 13px;border:1px solid #ffffff10;background:#ffffff06;border-radius:12px}
+.avatar{box-shadow:0 0 0 2px #ffffff0c}
+.more{transition:.2s;border-color:#ffffff20}
+.more:hover{background:var(--red);border-color:var(--red);transform:translateY(-2px)}
+.player-box{border:1px solid #ffffff20;box-shadow:0 25px 80px #000b}
+.mobile-nav{backdrop-filter:blur(18px);background:#11151eeF}
+.mobile-nav button{min-width:48px}
+
+/* SHORTS ACTION BUTTONS */
+.short-actions{
+  position:absolute;right:12px;bottom:85px;z-index:4;
+  display:flex;flex-direction:column;gap:16px;align-items:center
+}
+.short-action{
+  display:flex;flex-direction:column;align-items:center;
+  gap:4px;color:white;font-size:11px;text-shadow:0 2px 5px #000
+}
+.short-action button{
+  width:43px;height:43px;border-radius:50%;
+  border:1px solid #ffffff55;background:#1119;
+  color:white;font-size:23px;backdrop-filter:blur(10px)
+}
+.short-action button:hover,.short-action button.liked{
+  background:var(--red);border-color:var(--red)
+}
+
+@media(prefers-reduced-motion:reduce){
+  .butterfly{animation:none;display:none}
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
+}
 @media(max-width:1100px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -172,6 +234,8 @@ footer{text-align:center;color:#777;padding:35px}
 </head>
 
 <body>
+<div id="butterflyLayer" aria-hidden="true"></div>
+
 <header>
   <div class="logo">▶ AYO<span>NEX</span></div>
   <div class="search">
@@ -221,7 +285,10 @@ footer{text-align:center;color:#777;padding:35px}
 </section>
 
 <section class="page" id="shorts">
-  <div class="heading"><h2>AYONEX Shorts</h2><p>Video fupi za kutazama.</p></div>
+  <div class="heading">
+    <h2>AYONEX <span style="color:var(--red)">Shorts</span></h2>
+    <p>Teleza juu au chini kugundua video fupi.</p>
+  </div>
   <div class="feed" id="shortFeed"></div>
   <div class="status" id="shortStatus"></div>
   <button class="more" onclick="loadShorts()">Pakia Shorts zaidi</button>
@@ -289,6 +356,53 @@ footer{text-align:center;color:#777;padding:35px}
 const API_BASE = "https://ayonex-api.onrender.com";
 const $ = id => document.getElementById(id);
 
+function createButterflies(){
+  const layer = $("butterflyLayer");
+  if(!layer || layer.dataset.ready) return;
+  layer.dataset.ready = "yes";
+
+  const symbols = ["🦋","🦋","🦋","🦋","🦋"];
+
+  for(let i=0;i<24;i++){
+    const butterfly = document.createElement("span");
+    butterfly.className = "butterfly";
+    butterfly.textContent = symbols[i % symbols.length];
+    butterfly.style.setProperty("--top", (5 + Math.random()*88) + "vh");
+    butterfly.style.setProperty("--size", (13 + Math.random()*13) + "px");
+    butterfly.style.setProperty("--duration", (22 + Math.random()*24) + "s");
+    butterfly.style.setProperty("--delay", (-Math.random()*42) + "s");
+    layer.appendChild(butterfly);
+  }
+}
+createButterflies();
+
+function toggleShortLike(e,button){
+  e.stopPropagation();
+  const liked = button.classList.toggle("liked");
+  button.textContent = liked ? "♥" : "♡";
+}
+
+function shareShort(e,encodedTitle){
+  e.stopPropagation();
+  const title = decodeURIComponent(encodedTitle);
+  const shareData = {title:"AYONEX", text:title, url:location.href};
+
+  if(navigator.share){
+    navigator.share(shareData).catch(()=>{});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(location.href).then(()=>alert("Link imenakiliwa."));
+  }else{
+    alert("Tumia anuani ya ukurasa huu kushiriki AYONEX.");
+  }
+}
+
+function saveShort(e,encodedId){
+  e.stopPropagation();
+  const id = decodeURIComponent(encodedId);
+  const video = shortVideos.find(v => String(v.id) === id);
+  if(video) saveVideo(video);
+}
+
 let currentQuery = "Tanzania trending";
 let currentVideos = [];
 let shortVideos = [];
@@ -310,8 +424,11 @@ const categories = {
 
 function escapeHTML(value) {
   return String(value || "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
@@ -384,6 +501,7 @@ async function loadHome(query, append) {
 
   try {
     const videos = await getVideos(query || currentQuery);
+
     currentVideos = append
       ? currentVideos.concat(videos.filter(v => !currentVideos.some(x => x.id === v.id)))
       : videos;
@@ -434,6 +552,7 @@ async function loadShorts() {
   try {
     const videos = await getVideos("Tanzania viral shorts");
     shortVideos = videos;
+
     const feed = $("shortFeed");
     feed.innerHTML = "";
 
@@ -449,9 +568,30 @@ async function loadShorts() {
           allow="autoplay; encrypted-media; picture-in-picture"
           allowfullscreen>
         </iframe>
+
         <div class="feed-overlay">
           <div class="feed-title">${escapeHTML(video.title)}</div>
-          <div class="feed-channel">${escapeHTML(video.channel)}</div>
+          <div class="feed-channel">@${escapeHTML(video.channel)}</div>
+        </div>
+
+        <div class="short-actions">
+          <div class="short-action">
+            <button type="button" aria-label="Penda video"
+              onclick="toggleShortLike(event,this)">♥</button>
+            <span>Penda</span>
+          </div>
+
+          <div class="short-action">
+            <button type="button" aria-label="Shiriki video"
+              onclick="shareShort(event,'${encodeURIComponent(video.title || "AYONEX video")}')">↗</button>
+            <span>Shiriki</span>
+          </div>
+
+          <div class="short-action">
+            <button type="button" aria-label="Hifadhi video"
+              onclick="saveShort(event,'${encodeURIComponent(video.id)}')">＋</button>
+            <span>Hifadhi</span>
+          </div>
         </div>
       `;
 
@@ -466,6 +606,7 @@ async function loadShorts() {
 
 function openPlayer(video) {
   $("playerTitle").textContent = video.title || "";
+
   $("playerContent").innerHTML = `
     <iframe
       src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?autoplay=1&rel=0"
@@ -473,6 +614,7 @@ function openPlayer(video) {
       allowfullscreen>
     </iframe>
   `;
+
   $("player").style.display = "flex";
 }
 
@@ -497,18 +639,27 @@ function showPage(name) {
   $(name).classList.add("active");
 
   document.querySelectorAll(".nav").forEach(n => n.classList.remove("active"));
+
   const nav = document.querySelectorAll(".nav");
   const index = {
-    home:0, shorts:1, trending:2, music:3,
-    sports:4, comedy:5, world:6, saved:7
+    home:0,
+    shorts:1,
+    trending:2,
+    music:3,
+    sports:4,
+    comedy:5,
+    world:6,
+    saved:7
   }[name];
 
   if (index !== undefined && nav[index]) nav[index].classList.add("active");
 
   if (name === "shorts" && !$("shortFeed").children.length) loadShorts();
+
   if (["trending","music","sports","comedy","world"].includes(name)) {
     if (!$ (name + "Grid").children.length) loadCollection(name);
   }
+
   if (name === "saved") renderGrid("savedGrid", saved, false);
 }
 
